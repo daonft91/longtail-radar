@@ -1,0 +1,7 @@
+# Secrets — never commit
+.coingecko-key
+config.js
+
+# OS / editor noise
+.DS_Store
+*.swp

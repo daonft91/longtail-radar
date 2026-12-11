@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LongTail Radar — Solana's sleeping tokens, waking up</title>
+<meta name="description" content="Wake-up scores for long-tail Solana ecosystem tokens, computed live from CoinGecko API data. Connect a wallet to see which of your tokens are stirring." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='none' stroke='%2314F195' stroke-width='8'/><circle cx='50' cy='50' r='10' fill='%239945FF'/><line x1='50' y1='50' x2='82' y2='24' stroke='%2314F195' stroke-width='8' stroke-linecap='round'/></svg>" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#14F195" stroke-width="7"/><circle cx="50" cy="50" r="26" fill="none" stroke="#9945FF" stroke-width="4" opacity="0.7"/><circle cx="50" cy="50" r="9" fill="#14F195"/><line x1="50" y1="50" x2="84" y2="22" stroke="#14F195" stroke-width="7" stroke-linecap="round"/></svg>
+    <div>
+      <h1>LongTail Radar</h1>
+      <p class="tagline">Solana's sleeping tokens, waking up.</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <span id="data-status" class="status-pill" title="Data source status">Loading live data…</span>
+    <button id="refresh-btn" class="btn btn-ghost" type="button">↻ Refresh</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="hero-lede">
+      The top of the market gets all the attention. This radar watches the <strong>long tail of the Solana
+      ecosystem</strong> — tokens outside the spotlight, roughly <strong>$1M–$100M market cap</strong> — and scores
+      which ones are starting to stir, using live <strong>CoinGecko API</strong> data.
+    </p>
+    <div class="hero-stats" id="hero-stats">
+      <div class="stat"><span class="stat-num" id="stat-scanned">—</span><span class="stat-label">long-tail tokens scanned</span></div>
+      <div class="stat"><span class="stat-num accent" id="stat-waking">—</span><span class="stat-label">waking up (score ≥ 70)</span></div>
+      <div class="stat"><span class="stat-num" id="stat-turnover">—</span><span class="stat-label">median 24h turnover</span></div>
+      <div class="stat"><span class="stat-num" id="stat-updated">—</span><span class="stat-label">data updated</span></div>
+    </div>
+    <div id="banner" class="banner hidden" role="status"></div>
+  </section>
+
+  <section class="panel wallet-panel" aria-labelledby="wallet-heading">
+    <div class="panel-head">
+      <h2 id="wallet-heading">👛 Your wallet on the radar</h2>
+      <p>Read-only. We never ask for a signature or send transactions — we just read your Solana token accounts and cross-check them against the radar.</p>
+    </div>
+    <div class="wallet-controls">
+      <button id="connect-btn" class="btn btn-primary" type="button">Connect wallet</button>
+      <span class="wallet-or">or paste an address:</span>
+      <input id="wallet-input" type="text" spellcheck="false" autocomplete="off"
+             placeholder="Solana address (e.g. 7xKz…9fQp)" aria-label="Solana wallet address" />
+      <button id="check-btn" class="btn" type="button">Check wallet</button>
+    </div>
+    <div id="wallet-result" class="wallet-result hidden"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="radar-heading">
+    <div class="panel-head row">
+      <div>
+        <h2 id="radar-heading">📡 Wake-up ranking</h2>
+        <p>Sorted by Wake-up Score. Click a token to see exactly which signals are firing.</p>
+      </div>
+      <div class="controls">
+        <input id="search-input" type="search" placeholder="Search token…" aria-label="Search token" />
+        <select id="band-select" aria-label="Market cap band">
+          <option value="all">All long-tail ($1M–$100M)</option>
+          <option value="micro">Micro ($1M–$10M)</option>
+          <option value="small">Small ($10M–$50M)</option>
+          <option value="mid">Mid ($50M–$100M)</option>
+        </select>
+        <label class="toggle"><input type="checkbox" id="owned-only" /> In my wallet only</label>
+      </div>
+    </div>
+    <div id="radar-list" class="radar-list">
+      <div class="loading">Sweeping the long tail… fetching live CoinGecko data.</div>
+    </div>
+    <button id="show-more" class="btn btn-ghost hidden" type="button">Show more tokens</button>
+  </section>
+
+  <section class="panel method" aria-labelledby="method-heading">
+    <h2 id="method-heading">🧮 How the Wake-up Score works</h2>
+    <div class="method-grid">
+      <div class="method-card">
+        <h3>Turnover · 35%</h3>
+        <p>24h volume ÷ market cap. A sleeping token trades a trickle; when a day's volume starts to rival a large share of its whole market cap, someone is paying attention again.</p>
+      </div>
+      <div class="method-card">
+        <h3>Momentum divergence · 30%</h3>
+        <p>Today's 24h move versus the average daily move of the past 7 days. A sharp positive gap means momentum just flipped — the classic first sign of a wake-up.</p>
+      </div>
+      <div class="method-card">
+        <h3>Room below ATH · 20%</h3>
+        <p>Distance from all-time high, scored as a curve peaking around 80% below ATH: enough drawdown for real upside, not so deep the token looks abandoned.</p>
+      </div>
+      <div class="method-card">
+        <h3>Activity expansion · 15%</h3>
+        <p>How much the last 24h price range (from CoinGecko's 7-day sparkline) has expanded versus the prior days — expanding range = expanding participation.</p>
+      </div>
+    </div>
+    <p class="method-note">
+      Universe: CoinGecko <code>coins/markets</code> for the <code>solana-ecosystem</code> category, filtered to
+      $1M–$100M market cap, stablecoins and wrapped assets excluded. Scores are a research lens, not financial advice.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p>Built for Long Tail hackathon — data by CoinGecko API · Solana reads via public RPC (read-only)</p>
+  <p class="footer-sub">LongTail Radar · Superteam × CoinGecko · Analytics, Data &amp; Media track</p>
+</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
